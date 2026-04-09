@@ -1,0 +1,56 @@
+services:
+  - type: web
+    name: student-management-api
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: student-management-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          name: student-management-redis
+          type: redis
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ALGORITHM
+        value: HS256
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: 30
+      - key: REFRESH_TOKEN_EXPIRE_DAYS
+        value: 7
+      - key: DEBUG
+        value: false
+
+  - type: worker
+    name: student-management-celery
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: celery -A app.core.celery_app worker --loglevel=info
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: student-management-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          name: student-management-redis
+          type: redis
+          property: connectionString
+      - key: SECRET_KEY
+        fromService:
+          name: student-management-api
+          type: web
+          envVarKey: SECRET_KEY
+
+databases:
+  - name: student-management-db
+    databaseName: student_management
+    plan: free
+
+  - name: student-management-redis
+    type: redis
+    plan: free

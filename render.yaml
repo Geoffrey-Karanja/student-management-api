@@ -24,6 +24,8 @@ services:
         value: 7
       - key: DEBUG
         value: false
+      - key: ALLOWED_ORIGINS
+        value: https://student-management-api.onrender.com
 
   - type: worker
     name: student-management-celery
@@ -46,11 +48,12 @@ services:
           type: web
           envVarKey: SECRET_KEY
 
+  - type: redis
+    name: student-management-redis
+    plan: free
+    ipAllowList: []
+
 databases:
   - name: student-management-db
     databaseName: student_management
-    plan: free
-
-  - name: student-management-redis
-    type: redis
     plan: free
